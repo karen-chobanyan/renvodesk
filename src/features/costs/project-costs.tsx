@@ -1,10 +1,13 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { receiptCopy } from "@/features/receipts/receipt-copy";
+import { useReceipts } from "@/features/receipts/receipt-workspace";
 import { today } from "@/features/tasks/task-model";
 import { useLocale } from "@/lib/i18n";
+import { requireSupabase } from "@/lib/supabase/client";
 import { costCopy } from "./cost-copy";
 import {
   budgetDraft,
@@ -45,6 +48,7 @@ export function ProjectCosts({
   active?: boolean;
   onChanged?: () => void;
 }) {
+  const receipts = useReceipts();
   const { locale } = useLocale(),
     c = costCopy[locale];
   const { session } = useAuth();
@@ -97,15 +101,52 @@ export function ProjectCosts({
     void ledger.refetch();
     onChanged?.();
   }
+  const focusId = search.get("tab") === "budget" ? search.get("cost") : null;
+  const focus = useQuery({
+    queryKey: [...key, "focus", focusId],
+    enabled: active && !!focusId,
+    queryFn: async () => {
+      const { data, error } = await requireSupabase()
+        .from("project_costs")
+        .select("*")
+        .eq("organization_id", org)
+        .eq("project_id", project)
+        .eq("id", focusId ?? "")
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    retry: false,
+  });
+  useEffect(() => {
+    if (focus.data) document.getElementById(`cost-${focus.data.id}`)?.focus();
+  }, [focus.data]);
   const rows = Array.from(
     new Map(
-      (ledger.data?.pages.flat() ?? []).map((row) => [row.id, row]),
+      [
+        ...(focus.data ? [focus.data] : []),
+        ...(ledger.data?.pages.flat() ?? []),
+      ].map((row) => [row.id, row]),
     ).values(),
   );
   const close = () => setAction(null);
   return (
     <>
       <CostLayout
+        fromReceipt={receipts ? () => receipts.open() : undefined}
+        receiptForRow={(id) => {
+          const link = receipts?.links.find((l) => l.cost_id === id);
+          return link?.source_state === "deleted" ? (
+            <small>{receiptCopy[locale].deleted}</small>
+          ) : link ? (
+            <Link
+              className="receipt-link"
+              to={`?tab=documents&file=${link.file_id}`}
+            >
+              {receiptCopy[locale].viewReceipt}
+            </Link>
+          ) : null;
+        }}
         summary={summary.data}
         rows={rows.map(viewRow)}
         loading={ledger.isPending}

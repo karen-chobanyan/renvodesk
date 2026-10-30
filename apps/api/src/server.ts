@@ -2,10 +2,21 @@ import { createAnalysisStore } from "./analysis-store.js";
 import { buildApp } from "./app.js";
 import { readConfig } from "./config.js";
 import { createOpenAISiteNoteAnalyzer } from "./openai-analyzer.js";
+import { createReceiptAnalyzer } from "./receipt-analyzer.js";
+import { createReceiptStore } from "./receipt-store.js";
 import { createSupabaseGateway } from "./supabase-gateway.js";
 import { createSupabaseRest } from "./supabase-rest.js";
 
 const config = readConfig();
+// PDF.js server support starts at Node 22.13. Existing voice-only deployments
+// may keep their current runtime until receipt AI is explicitly enabled.
+const [nodeMajor, nodeMinor] = process.versions.node.split(".").map(Number);
+if (
+  process.env.AI_RECEIPTS_ENABLED === "true" &&
+  (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 13))
+) {
+  throw new Error("Receipt AI requires Node.js 22.13 or newer");
+}
 const app = buildApp(
   createSupabaseGateway(config),
   createAnalysisStore(createSupabaseRest(config)),
@@ -18,6 +29,13 @@ const app = buildApp(
       )
     : undefined,
   {
+    receipts: {
+      store: createReceiptStore(createSupabaseRest(config)),
+      analyzer:
+        config.openaiApiKey && process.env.AI_RECEIPTS_ENABLED === "true"
+          ? createReceiptAnalyzer(config.openaiApiKey, config.openaiApiOrigin)
+          : undefined,
+    },
     logger: {
       level: process.env.API_LOG_LEVEL ?? "info",
       redact: ["req.headers.authorization", "headers.authorization"],

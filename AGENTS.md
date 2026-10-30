@@ -621,3 +621,24 @@ the standalone CAD prototype has been retired. Renderer checks use the fictional
 `tests/fixtures/cad-sample.dxf` through the real project preview. No GPL DWG
 parser is installed. See decisions 018–021 for fidelity, main-thread resource
 limits and verification.
+
+## Receipt assistant invariants
+
+`src/features/receipts` owns the shared Documents/Budget review controller. Receipt
+files use `visibility=owners`; metadata, Storage and file activity must enforce it.
+Shared documents require explicit restriction; previously issued URLs cannot be
+recalled. Manual entry remains available with AI disabled.
+
+`project_cost_receipts` is immutable: one file to one cost, and one receipt per cost,
+including after voiding or source deletion. Never release or reassign a link. Use
+atomic create/attach RPCs with stable request IDs, reviewed input and same-project
+FKs. Attach must check the existing cost revision without rewriting its fields.
+Keep existing exact-cent summary, correction and void semantics.
+
+The receipt API shares execution capacity and per-user running limits with voice
+jobs; it has separate durable quotas, default-off company opt-in and a default-off
+server flag. Extracted content expires after 30 days and purges on source deletion;
+links, accepted notes and fingerprints have a separate lifetime. AI is advisory and
+never writes costs. No provider secret or privileged client enters the browser.
+Receipt PDF preflight requires Node >=22.13 when enabled. See docs/RECEIPTS.md and
+decision 033 for code boundaries, operational configuration and pending pilot gates.

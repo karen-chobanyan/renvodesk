@@ -1,9 +1,10 @@
 # Fastify API foundation
 
 The first custom server package is `apps/api`. It exposes a narrow project
-context read and an optional AI site-note analysis route. The AI route calls
-OpenAI only when the server has a key; analysis output stays in the active
-browser page and is not persisted. The API does not run in production.
+context read, durable AI site-note jobs and optional receipt extraction. Analyses
+are persisted through constrained Supabase RPCs; see the asynchronous job section
+below. Existing deployment instructions are in API-DEPLOYMENT.md; the new receipt
+feature is disabled by default and has not been deployed by this change.
 Supabase remains the Auth, Postgres, RLS and Storage backend.
 
 ## Local setup
@@ -166,3 +167,23 @@ A malformed proposal is not a failure: the transcript is stored with
 No cross-origin access is enabled. Production Nginx does not proxy `/api` and
 the API is not deployed; configure and verify the loopback process, reverse
 proxy, provider eligibility and budget controls as part of rollout.
+
+## Receipt extraction
+
+See [Receipt capture and reviewed costs](RECEIPTS.md) for the full Fastify
+walkthrough, database contracts, privacy/retention and activation checks. Routes
+share caller-token authorization and the existing process capacity with voice:
+
+- POST `/api/v1/organizations/:organizationId/projects/:projectId/files/:fileId/receipt-analysis`
+  accepts `{requestId}` and returns `{analysisId}` (202 start/existing, 200 reuse).
+- GET `/api/v1/organizations/:organizationId/projects/:projectId/receipt-analyses/:analysisId`
+  returns queued/extracting/ready/failed/purged state with bounded result or failure.
+- GET `/api/v1/organizations/:organizationId/projects/:projectId/files/:fileId/receipt-status`
+  discovers linked cost and latest available analysis. Browser manual linking can
+  discover this directly through RLS, independent of API deployment.
+- GET `/api/v1/organizations/:organizationId/receipt-ai-status` reports configuration,
+  company opt-in and remaining allowance.
+
+Receipt extraction additionally requires `AI_RECEIPTS_ENABLED=true` and Node
+22.13 or newer. Its frontend flag is `VITE_AI_RECEIPTS_ENABLED`. It never changes
+costs; explicit owner acceptance uses the atomic database RPCs.

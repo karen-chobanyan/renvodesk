@@ -18,7 +18,10 @@ export default defineConfig({
     command: `pnpm dev --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
-    env: { VITE_AI_SITE_NOTES_ENABLED: "true" },
+    env: {
+      VITE_AI_SITE_NOTES_ENABLED: "true",
+      VITE_AI_RECEIPTS_ENABLED: "true",
+    },
   },
   projects: [
     {

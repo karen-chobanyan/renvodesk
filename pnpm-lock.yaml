@@ -118,6 +118,9 @@ importers:
       fastify:
         specifier: 5.12.5
         version: 5.12.5
+      pdfjs-dist:
+        specifier: 6.3.289
+        version: 6.3.289
     devDependencies:
       '@types/node':
         specifier: ^26.6.2

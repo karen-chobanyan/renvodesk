@@ -38,6 +38,7 @@ export async function reserveFile(
   project: string,
   id: string,
   file: File,
+  visibility: "project" | "owners" = "project",
 ) {
   if (validateFile(file)) throw new Error("Invalid file");
   const client = requireSupabase();
@@ -50,6 +51,7 @@ export async function reserveFile(
       original_name: file.name,
       mime_type: fileMime(file.name),
       size_bytes: file.size,
+      visibility,
     })
     .select("*")
     .single();
@@ -66,7 +68,8 @@ export async function reserveFile(
       !error &&
       data.original_name === file.name &&
       data.size_bytes === file.size &&
-      data.mime_type === fileMime(file.name)
+      data.mime_type === fileMime(file.name) &&
+      data.visibility === visibility
     )
       return data;
   }
@@ -150,7 +153,10 @@ export async function deleteFile(file: ProjectFile) {
 export async function previewUrl(file: ProjectFile) {
   const { data, error } = await requireSupabase()
     .storage.from(bucket)
-    .createSignedUrl(objectKey(file), PREVIEW_URL_SECONDS);
+    .createSignedUrl(
+      objectKey(file),
+      file.visibility === "owners" ? 300 : PREVIEW_URL_SECONDS,
+    );
   if (error) throw error;
   return data.signedUrl;
 }

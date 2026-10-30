@@ -1,5 +1,6 @@
 import type { AnalysisStore } from "./analysis-store.js";
 import { failureReason } from "./failure-reason.js";
+import type { createJobCapacity } from "./job-capacity.js";
 import type {
   Caller,
   ProjectContext,
@@ -36,6 +37,7 @@ export function createJobRunner(deps: {
   logger: JobLogger;
   maxConcurrent: number;
   deadlineMs: number;
+  capacity?: ReturnType<typeof createJobCapacity>;
 }): JobRunner {
   const { gateway, store, analyzer, logger } = deps;
   const queue: SiteNoteJob[] = [];
@@ -45,10 +47,12 @@ export function createJobRunner(deps: {
     while (active < deps.maxConcurrent && queue.length > 0) {
       const job = queue.shift() as SiteNoteJob;
       active += 1;
-      void run(job).finally(() => {
-        active -= 1;
-        pump();
-      });
+      void (deps.capacity ? deps.capacity(() => run(job)) : run(job)).finally(
+        () => {
+          active -= 1;
+          pump();
+        },
+      );
     }
   }
 

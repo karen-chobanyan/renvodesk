@@ -6030,3 +6030,94 @@ details[open] > .compact-identity > svg {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Receipt review shares the project form and document viewer primitives. */
+.receipt-dialog {
+  width: min(1120px, calc(100vw - 32px));
+  max-width: 1120px;
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.receipt-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-block: 20px;
+}
+.receipt-source {
+  min-width: 0;
+  height: 560px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.receipt-source .image-preview,
+.receipt-source .pdf-preview {
+  height: 100%;
+}
+.receipt-fields {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.receipt-fields .project-fields {
+  border: 0;
+  padding: 0;
+}
+.receipt-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+}
+.receipt-confirm input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.receipt-picker {
+  list-style: none;
+  padding: 0;
+  max-height: 300px;
+  overflow: auto;
+}
+.receipt-picker li {
+  border-bottom: 1px solid var(--border);
+}
+.receipt-candidate {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.receipt-link {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.receipt-mobile-tabs {
+  display: none;
+}
+@media (max-width: 760px) {
+  .receipt-review {
+    grid-template-columns: 1fr;
+  }
+  .receipt-source {
+    height: 420px;
+  }
+  .receipt-mobile-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .receipt-show-details .receipt-source,
+  .receipt-show-source .receipt-fields {
+    display: none;
+  }
+  .receipt-dialog input[type="file"] {
+    max-width: 220px;
+  }
+}
+
+.receipt-demo-source {
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}

@@ -9,6 +9,7 @@
       "!.cache",
       "!.vscode",
       "!node_modules",
+      "!supabase/.temp",
       "!pnpm-lock.yaml",
       "!test-results",
       "!playwright-report"

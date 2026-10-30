@@ -32,16 +32,16 @@ update public.project_files set state='ready';
 do $$ begin
  if (select state from public.project_files limit 1)<>'ready' then raise exception 'Finalize failed'; end if;
  if not exists(select 1 from storage.objects where name=current_setting('test.file_key')) then raise exception 'Own storage read failed'; end if;
- if private.can_upload_project_file(current_setting('test.file_key')) then raise exception 'Ready overwrite allowed'; end if;
+ if private.can_upload_project_file(current_setting('test.file_key'),'{"size":100,"mimetype":"application/pdf"}'::jsonb) then raise exception 'Ready overwrite allowed'; end if;
  update public.project_files set state='deleting';
  begin update public.project_files set state='deleted'; raise exception 'Dangling object allowed'; exception when invalid_parameter_value then null; end;
- if private.can_upload_project_file(current_setting('test.file_key')) then raise exception 'Upload during delete allowed'; end if;
+ if private.can_upload_project_file(current_setting('test.file_key'),'{"size":100,"mimetype":"application/pdf"}'::jsonb) then raise exception 'Upload during delete allowed'; end if;
 end $$;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}',true);
 do $$ begin
  if exists(select 1 from public.project_files) or exists(select 1 from storage.objects where name=current_setting('test.file_key')) then raise exception 'File tenant leak'; end if;
  update public.project_files set state='deleted'; if found then raise exception 'Cross tenant mutation'; end if;
- if private.can_upload_project_file(current_setting('test.file_key')) then raise exception 'Cross tenant upload'; end if;
+ if private.can_upload_project_file(current_setting('test.file_key'),'{"size":100,"mimetype":"application/pdf"}'::jsonb) then raise exception 'Cross tenant upload'; end if;
  if exists(select 1 from public.projects) then raise exception 'Project leak'; end if;
  begin insert into public.projects(organization_id,name,client_name,city) values(current_setting('test.org_a')::uuid,'Attack','Client','City'); raise exception 'Cross tenant insert allowed'; exception when insufficient_privilege then null; end;
  if exists(select 1 from public.organizations) or exists(select 1 from public.organization_memberships) then raise exception 'Cross tenant leak'; end if;

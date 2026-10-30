@@ -398,3 +398,17 @@ rows. No profit, VAT, invoice or commitment calculation is implied.
 Summary and paginated ledger reads fail and retry independently, retaining loaded
 content. The tab updates after writes and on return to the section/window. Background
 updates do not reset an open editor. The manual Refresh toolbar action is removed.
+
+## Receipt review
+
+Documents has an outlined Upload receipt action; ready eligible files offer Read
+receipt or View cost. Budget and costs has the same shared dialog through From
+receipt. Owner-only status is text, not just color. Restricting a shared document
+explains existing downloads and signed-link expiry before the action.
+
+Reuse CostEditorFields, money inputs and existing preview components. Desktop
+places the source beside editable fields; phones switch Document/Cost details.
+Keep explicit amount/date/currency confirmation and duplicate review adjacent to
+Save. Missing values remain blank. Preserve drafts on recoverable errors and freeze
+an uncertain save payload for retry. Both English and French demo flows are linked
+from the design-system showcase; no provider or file transfer runs in the demo.

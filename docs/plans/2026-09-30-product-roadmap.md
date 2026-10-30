@@ -118,22 +118,19 @@ Why: unrecorded extra work is the main margin leak in renovation.
 
 Why: cost entry is the most skipped admin job, and costs drive margin (P1).
 
-- [ ] Reuse camera capture + upload (image JPEG/PNG/WebP and PDF receipts) into
-      project files; add "Read receipt with AI" for ready files (owner-only, flag).
-- [ ] API route mirrors site-note jobs: POST → 202, polling, per-company opt-in,
-      per-company daily and global monthly limits, request-ID idempotency, result reuse per file/prompt/model.
-- [ ] Vision model returns one validated `propose_cost_entry` call: supplier, date,
-      total incl. VAT, VAT amount(s) if printed, amount excl. VAT, category,
-      short description, confidence flags. **Decision**: provider/model and EU data
-      handling; keep `store: false` and document retention honestly.
-- [ ] Server validation: amounts parsed to exact cents from strings; excl + VAT must
-      equal incl when all present, otherwise flag; real date 1900–2100; category in
-      the allowed enum. Never compute VAT from assumed rates.
-- [ ] Review UI: receipt preview beside editable form; owner saves through the
-      existing cost service (new link column `source_file_id`, same company/project FK).
-- [ ] Logs free of receipt content, amounts, supplier names and URLs.
-- [ ] Tests: validation unit tests (mismatched totals, missing fields, garbage),
-      API authorization tests, mocked browser flow FR/EN. No live-provider claim.
+Implemented on 2026-10-19 under decision 033; receipt extraction remains off by
+default pending pilot gates. [Implementation and verification](../RECEIPTS.md).
+
+- [x] Shared capture/upload/picker and owner-only receipt visibility.
+- [x] Durable asynchronous jobs, request reuse, opt-in and bounded quotas.
+- [x] Strict structured extraction through the existing provider, exact-cent and
+      date validation, explicit source review and manual fallback.
+- [x] Immutable one-to-one association via atomic create/attach RPCs, retained
+      after voiding/deletion; this supersedes the proposed `source_file_id` column.
+- [x] Content-free application logs and 30-day extraction expiry/purge.
+- [x] Unit/API, rollback SQL and mocked FR/EN desktop/mobile coverage.
+- [ ] Live provider quality evaluation, HTTP Storage checks, two-connection races,
+      region/account data controls and production extraction activation.
 
 ## P6 — Project archive, workspace export, terms acceptance
 

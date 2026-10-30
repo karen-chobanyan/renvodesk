@@ -49,8 +49,8 @@ The demo is accessible without Supabase configuration at `/projects`.
 
 An initial Fastify API package lives in `apps/api`. It exposes a health check,
 an owner-authorized project context read, and an optional voice-note AI route.
-The latter needs a server-only OpenAI key and a public UI flag; the API has no
-production deployment. Follow [API setup](docs/API.md) to run it in a second
+The latter needs a server-only OpenAI key and a public UI flag. Deployment
+history and server operations are described in [API deployment](docs/API-DEPLOYMENT.md). Follow [API setup](docs/API.md) to run it in a second
 terminal with `pnpm dev:api`.
 
 The development Supabase project is **RenvoDesk**, reference
@@ -382,3 +382,13 @@ The development migration is applied; production deployment is still pending.
 Normal builds load the React canvas component on demand; the CAD engine stays out
 of landing-page imports. The standalone prototype has been retired. The project
 DXF browser tests use a fictional fixture in `tests/fixtures/cad-sample.dxf`.
+
+## Receipt capture and costs
+
+Owners can upload/capture a receipt or select a ready project document from
+Documents or Budget and costs, review the source beside the cost fields, and
+create or attach one cost. Receipts are owner-only; links survive voiding and
+source deletion. Manual entry works without AI. Optional extraction uses the
+Fastify API with durable jobs, opt-in limits and 30-day extracted-content retention.
+Receipt AI remains disabled by default and has not been deployed or evaluated
+with live provider calls by this change. See [receipt implementation and activation](docs/RECEIPTS.md).

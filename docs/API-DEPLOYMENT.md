@@ -20,7 +20,9 @@ Order matters: **API → Nginx → web build**. A web build with AI enabled call
 
 ## 1. One-time server setup
 
-Node.js 20.19 or newer is required (`node -v`). If it is missing or older,
+Node.js 20.19 or newer is required for voice-only operation (`node -v`).
+Enabling `AI_RECEIPTS_ENABLED=true` requires Node 22.13 or newer supported by
+the pinned PDF.js runtime; follow the separate gates in [RECEIPTS.md](RECEIPTS.md). If it is missing or older,
 install the current LTS from the distribution or NodeSource deliberately; do
 not replace a Node used by other services without checking them.
 

@@ -16,6 +16,8 @@ pnpm --filter @renvodesk/api deploy --prod "$out"
 rm -f "$out/pnpm-lock.yaml"
 node -e 'process.exit(require(process.argv[1]).dependencies.fastify ? 0 : 1)' "$root/$out/package.json"
 test -f "$out/dist/server.js" && test -f "$out/prompts/site-note-instructions.md"
+test -f "$out/prompts/receipt-instructions.md" && test -f "$out/prompts/receipt-preflight.mjs"
+test -f "$out/node_modules/pdfjs-dist/legacy/build/pdf.mjs"
 git rev-parse --short HEAD > "$out/REVISION"
 # COPYFILE_DISABLE stops macOS tar from adding AppleDouble ._* files.
 COPYFILE_DISABLE=1 tar -C "$out" -czf "$out.tgz" .

@@ -18,6 +18,7 @@ import { ProjectCosts } from "@/features/costs/project-costs";
 import { ProjectEstimates } from "@/features/estimates/project-estimates";
 import { ProjectFiles } from "@/features/files/project-files";
 import { workspaceKeys } from "@/features/organizations/workspace-context";
+import { ReceiptWorkspace } from "@/features/receipts/receipt-workspace";
 import { ProjectSketches } from "@/features/sketches/project-sketches";
 import { SketchModal } from "@/features/sketches/sketch-modal";
 import { TaskPanel } from "@/features/tasks/task-panel";
@@ -163,7 +164,13 @@ function ProjectDetail({
       void navigate({ search: location.search, hash: "" }, { replace: true });
   }
   return (
-    <>
+    <ReceiptWorkspace
+      key={`${userId}:${organizationId}:${id}:${owner}`}
+      org={organizationId}
+      project={id}
+      owner={owner}
+      onChanged={refreshOverview}
+    >
       <section className="connected-workspace project-detail-workspace">
         {project ? (
           <ProjectHeader
@@ -331,6 +338,6 @@ function ProjectDetail({
           }}
         />
       )}
-    </>
+    </ReceiptWorkspace>
   );
 }

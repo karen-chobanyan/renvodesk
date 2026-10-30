@@ -17,7 +17,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "fastify": "5.12.5"
+    "fastify": "5.12.5",
+    "pdfjs-dist": "6.3.289"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",

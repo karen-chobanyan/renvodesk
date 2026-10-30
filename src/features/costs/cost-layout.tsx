@@ -1,6 +1,7 @@
 import { MoreHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { receiptCopy } from "@/features/receipts/receipt-copy";
 import { dateLabel } from "@/features/tasks/task-model";
 import { useLocale } from "@/lib/i18n";
 import { costCopy } from "./cost-copy";
@@ -32,6 +33,8 @@ export function CostLayout({
   summary,
   rows,
   add,
+  fromReceipt,
+  receiptForRow,
   editBudget,
   edit,
   voidRow,
@@ -43,6 +46,8 @@ export function CostLayout({
   summary?: Summary;
   rows: CostRow[];
   add: () => void;
+  fromReceipt?: () => void;
+  receiptForRow?: (id: string) => ReactNode;
   editBudget: () => void;
   edit: (id: string) => void;
   voidRow: (id: string) => void;
@@ -61,7 +66,14 @@ export function CostLayout({
     >
       <div className="section-heading project-section-heading cost-toolbar">
         <h2>{c.title}</h2>
-        <Button onClick={add}>{c.add}</Button>
+        <div className="dialog-actions">
+          {fromReceipt && (
+            <Button variant="outline" onClick={fromReceipt}>
+              {receiptCopy[locale].from}
+            </Button>
+          )}
+          <Button onClick={add}>{c.add}</Button>
+        </div>
       </div>
       {summaryState}
       {summary && <CostMetrics summary={summary} editBudget={editBudget} />}
@@ -98,10 +110,13 @@ export function CostLayout({
                 {rows.map((row) => (
                   <tr
                     key={row.id}
+                    id={`cost-${row.id}`}
+                    tabIndex={-1}
                     className={`cost-row${row.voided ? " cost-row-voided" : ""}`}
                   >
                     <td className="cost-description">
                       <strong>{row.description}</strong>
+                      {receiptForRow?.(row.id)}
                       {row.notes && <p>{row.notes}</p>}
                       {row.voided && (
                         <small>

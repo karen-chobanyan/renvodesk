@@ -10,6 +10,7 @@ import { CostLayout, type CostRow } from "@/features/costs/cost-layout";
 import type { Summary } from "@/features/costs/cost-service";
 import { useDemo } from "@/lib/demo-store";
 import { useLocale } from "@/lib/i18n";
+import { DemoReceipt } from "./demo-receipt";
 import { type DemoCost, say, tx } from "./demo-types";
 
 /** Same shape as the live summary RPC; voided entries are excluded from totals. */
@@ -52,6 +53,7 @@ export function DemoCosts({
   projectId: string;
   active?: boolean;
 }) {
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const { locale } = useLocale();
   const { costs, saveCost, setBudget, base } = useDemo();
   const summary = useDemoSummary(projectId);
@@ -84,7 +86,14 @@ export function DemoCosts({
   const close = () => setAction(null);
   return (
     <>
+      {receiptOpen && (
+        <DemoReceipt
+          projectId={projectId}
+          close={() => setReceiptOpen(false)}
+        />
+      )}
       <CostLayout
+        fromReceipt={() => setReceiptOpen(true)}
         summary={summary}
         rows={rows.map(viewRow)}
         add={() =>
@@ -138,6 +147,7 @@ export function DemoCosts({
               {
                 id: action.id,
                 projectId,
+                receiptId: record?.receiptId,
                 description:
                   keep(record?.description ?? null, input.description) ??
                   tx(input.description, input.description),

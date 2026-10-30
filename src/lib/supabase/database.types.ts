@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5";
+    PostgrestVersion: "14.17";
   };
   public: {
     Tables: {
@@ -336,6 +336,77 @@ export type Database = {
           },
         ];
       };
+      project_cost_receipts: {
+        Row: {
+          accepted_at: string;
+          accepted_by: string;
+          acknowledgements: Json;
+          analysis_id: string | null;
+          cost_id: string;
+          file_id: string;
+          organization_id: string;
+          project_id: string;
+          request_id: string;
+          reviewed_input: Json;
+        };
+        Insert: {
+          accepted_at?: string;
+          accepted_by: string;
+          acknowledgements: Json;
+          analysis_id?: string | null;
+          cost_id: string;
+          file_id: string;
+          organization_id: string;
+          project_id: string;
+          request_id: string;
+          reviewed_input: Json;
+        };
+        Update: {
+          accepted_at?: string;
+          accepted_by?: string;
+          acknowledgements?: Json;
+          analysis_id?: string | null;
+          cost_id?: string;
+          file_id?: string;
+          organization_id?: string;
+          project_id?: string;
+          request_id?: string;
+          reviewed_input?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_cost_receipts_organization_id_project_id_cost_id_fkey";
+            columns: ["organization_id", "project_id", "cost_id"];
+            isOneToOne: false;
+            referencedRelation: "project_costs";
+            referencedColumns: ["organization_id", "project_id", "id"];
+          },
+          {
+            foreignKeyName: "project_cost_receipts_organization_id_project_id_file_id_a_fkey";
+            columns: [
+              "organization_id",
+              "project_id",
+              "file_id",
+              "analysis_id",
+            ];
+            isOneToOne: false;
+            referencedRelation: "receipt_analyses";
+            referencedColumns: [
+              "organization_id",
+              "project_id",
+              "file_id",
+              "id",
+            ];
+          },
+          {
+            foreignKeyName: "project_cost_receipts_organization_id_project_id_file_id_fkey";
+            columns: ["organization_id", "project_id", "file_id"];
+            isOneToOne: false;
+            referencedRelation: "project_files";
+            referencedColumns: ["organization_id", "project_id", "id"];
+          },
+        ];
+      };
       project_costs: {
         Row: {
           amount_cents: number;
@@ -400,6 +471,7 @@ export type Database = {
           state: string;
           uploaded_by: string;
           version: number;
+          visibility: string;
         };
         Insert: {
           activity_was_ready?: boolean;
@@ -414,6 +486,7 @@ export type Database = {
           state?: string;
           uploaded_by?: string;
           version?: number;
+          visibility?: string;
         };
         Update: {
           activity_was_ready?: boolean;
@@ -428,6 +501,7 @@ export type Database = {
           state?: string;
           uploaded_by?: string;
           version?: number;
+          visibility?: string;
         };
         Relationships: [
           {
@@ -649,6 +723,106 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "clients";
             referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
+      receipt_analyses: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          expires_at: string | null;
+          failure_reason: string | null;
+          file_id: string;
+          id: string;
+          lease_expires_at: string;
+          model: string;
+          organization_id: string;
+          project_id: string;
+          prompt_version: string;
+          purged_at: string | null;
+          request_id: string;
+          requested_by: string;
+          result: Json | null;
+          source_hash: string | null;
+          status: string;
+          usage: Json;
+        };
+        Insert: {
+          completed_at?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          failure_reason?: string | null;
+          file_id: string;
+          id?: string;
+          lease_expires_at: string;
+          model: string;
+          organization_id: string;
+          project_id: string;
+          prompt_version: string;
+          purged_at?: string | null;
+          request_id: string;
+          requested_by: string;
+          result?: Json | null;
+          source_hash?: string | null;
+          status?: string;
+          usage?: Json;
+        };
+        Update: {
+          completed_at?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          failure_reason?: string | null;
+          file_id?: string;
+          id?: string;
+          lease_expires_at?: string;
+          model?: string;
+          organization_id?: string;
+          project_id?: string;
+          prompt_version?: string;
+          purged_at?: string | null;
+          request_id?: string;
+          requested_by?: string;
+          result?: Json | null;
+          source_hash?: string | null;
+          status?: string;
+          usage?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "receipt_analyses_organization_id_project_id_file_id_fkey";
+            columns: ["organization_id", "project_id", "file_id"];
+            isOneToOne: false;
+            referencedRelation: "project_files";
+            referencedColumns: ["organization_id", "project_id", "id"];
+          },
+        ];
+      };
+      receipt_fingerprints: {
+        Row: {
+          file_id: string;
+          organization_id: string;
+          project_id: string;
+          sha256: string;
+        };
+        Insert: {
+          file_id: string;
+          organization_id: string;
+          project_id: string;
+          sha256: string;
+        };
+        Update: {
+          file_id?: string;
+          organization_id?: string;
+          project_id?: string;
+          sha256?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "receipt_fingerprints_organization_id_project_id_file_id_fkey";
+            columns: ["organization_id", "project_id", "file_id"];
+            isOneToOne: false;
+            referencedRelation: "project_files";
+            referencedColumns: ["organization_id", "project_id", "id"];
           },
         ];
       };
@@ -878,9 +1052,57 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      advance_receipt_analysis: {
+        Args: { p_hash: string; p_id: string; p_org: string };
+        Returns: boolean;
+      };
       advance_site_note_analysis: {
         Args: { p_id: string; p_org: string; p_status: string };
         Returns: boolean;
+      };
+      attach_receipt_to_cost: {
+        Args: {
+          p_ack: Json;
+          p_cost: string;
+          p_file: string;
+          p_org: string;
+          p_project: string;
+          p_request: string;
+          p_revision: number;
+        };
+        Returns: {
+          amount_cents: number;
+          category: string;
+          created_at: string;
+          description: string;
+          id: string;
+          incurred_on: string;
+          notes: string;
+          organization_id: string;
+          project_id: string;
+          revision: number;
+          voided: boolean;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "project_costs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      begin_receipt_analysis: {
+        Args: {
+          p_file: string;
+          p_model: string;
+          p_org: string;
+          p_project: string;
+          p_prompt_version: string;
+          p_request: string;
+        };
+        Returns: {
+          analysis_id: string;
+          outcome: string;
+        }[];
       };
       begin_site_note_analysis: {
         Args: {
@@ -901,6 +1123,10 @@ export type Database = {
         Args: { p_org: string; p_save: string };
         Returns: undefined;
       };
+      complete_receipt_analysis: {
+        Args: { p_id: string; p_org: string; p_result: Json; p_usage: Json };
+        Returns: boolean;
+      };
       complete_site_note_analysis: {
         Args: {
           p_id: string;
@@ -914,9 +1140,44 @@ export type Database = {
         };
         Returns: boolean;
       };
+      create_cost_from_receipt: {
+        Args: {
+          p_ack: Json;
+          p_analysis: string;
+          p_cost: string;
+          p_file: string;
+          p_input: Json;
+          p_org: string;
+          p_project: string;
+          p_request: string;
+        };
+        Returns: {
+          amount_cents: number;
+          category: string;
+          created_at: string;
+          description: string;
+          id: string;
+          incurred_on: string;
+          notes: string;
+          organization_id: string;
+          project_id: string;
+          revision: number;
+          voided: boolean;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "project_costs";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_organization: {
         Args: { p_country: string; p_name: string; p_request_id: string };
         Returns: string;
+      };
+      fail_receipt_analysis: {
+        Args: { p_id: string; p_org: string; p_reason: string };
+        Returns: boolean;
       };
       fail_site_note_analysis: {
         Args: { p_id: string; p_org: string; p_reason: string };
@@ -953,6 +1214,40 @@ export type Database = {
           workspace_used_bytes: number;
         }[];
       };
+      receipt_ai_status: {
+        Args: { p_org: string };
+        Returns: {
+          enabled: boolean;
+          remaining: number;
+        }[];
+      };
+      receipt_duplicate_costs: {
+        Args: {
+          p_amount: number;
+          p_date: string;
+          p_file: string;
+          p_org: string;
+        };
+        Returns: {
+          amount_cents: number;
+          category: string;
+          created_at: string;
+          description: string;
+          id: string;
+          incurred_on: string;
+          notes: string;
+          organization_id: string;
+          project_id: string;
+          revision: number;
+          voided: boolean;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "project_costs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       record_estimate_event: {
         Args: {
           p_estimate: string;
@@ -979,6 +1274,30 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "estimates";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      restrict_receipt: {
+        Args: { p_file: string; p_org: string; p_project: string };
+        Returns: {
+          activity_was_ready: boolean;
+          created_at: string;
+          id: string;
+          mime_type: string;
+          object_key: string | null;
+          organization_id: string;
+          original_name: string;
+          project_id: string;
+          size_bytes: number;
+          state: string;
+          uploaded_by: string;
+          version: number;
+          visibility: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "project_files";
           isOneToOne: true;
           isSetofReturn: false;
         };

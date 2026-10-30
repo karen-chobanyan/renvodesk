@@ -7,9 +7,12 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useAuth } from "@/features/auth/auth-provider";
 import { projectDetailCopy } from "@/features/projects/project-detail-copy";
 import { useProjectItemFocus } from "@/features/projects/use-project-item-focus";
+import { receiptCopy } from "@/features/receipts/receipt-copy";
+import { useReceipts } from "@/features/receipts/receipt-workspace";
 import { quotaErrorCode } from "@/features/storage-usage/storage-model";
 import { useLocale } from "@/lib/i18n";
 import { useUnsavedChangesGuard } from "@/lib/use-unsaved-changes-guard";
+import { receiptMimes } from "../../../apps/api/src/receipt-contract";
 import { fileCopy } from "./file-copy";
 import { FileLibrary } from "./file-library";
 import { canPreview, PREVIEW_URL_SECONDS, validateFile } from "./file-model";
@@ -52,6 +55,7 @@ export function ProjectFiles({
   onTaskCreated: () => void;
   onChanged?: () => void;
 }) {
+  const receipts = useReceipts();
   const { locale } = useLocale(),
     c = fileCopy[locale];
   const [selected, setSelected] = useState<File | null>(null),
@@ -126,7 +130,8 @@ export function ProjectFiles({
     if (!preview || preview.file.mime_type === "application/dxf") return;
     const timer = setTimeout(
       () => setExpired(true),
-      (PREVIEW_URL_SECONDS - 5) * 1000,
+      ((preview.file.visibility === "owners" ? 300 : PREVIEW_URL_SECONDS) - 5) *
+        1000,
     );
     return () => clearTimeout(timer);
   }, [preview]);
@@ -315,6 +320,11 @@ export function ProjectFiles({
           select={selectFile}
         />
       )}
+      {receipts && (
+        <Button variant="outline" onClick={() => receipts.open()}>
+          {receiptCopy[locale].upload}
+        </Button>
+      )}
       <div className="document-library-heading">
         <h3 ref={libraryHeading} tabIndex={-1}>
           {c.library}
@@ -374,7 +384,9 @@ export function ProjectFiles({
             size: file.size_bytes,
             status:
               file.state === "ready"
-                ? undefined
+                ? file.visibility === "owners"
+                  ? receiptCopy[locale].owners
+                  : undefined
                 : file.state === "pending"
                   ? c.pending
                   : c.deleting,
@@ -457,6 +469,21 @@ export function ProjectFiles({
                 {(canManage ||
                   (file.state === "ready" && canPreview(file.mime_type))) && (
                   <FileMoreActions name={file.original_name}>
+                    {receipts &&
+                      file.state === "ready" &&
+                      receiptMimes.includes(
+                        file.mime_type as (typeof receiptMimes)[number],
+                      ) && (
+                        <Button
+                          variant="ghost"
+                          onClick={() => receipts.open(file)}
+                        >
+                          {receipts.links.some((l) => l.file_id === file.id)
+                            ? receiptCopy[locale].viewCost
+                            : receiptCopy[locale].read}
+                        </Button>
+                      )}
+
                     {file.state === "ready" && canPreview(file.mime_type) && (
                       <Button
                         variant="ghost"
@@ -549,6 +576,9 @@ export function ProjectFiles({
           closeLabel={c.close}
         >
           <p>{removing?.original_name}</p>
+          {removing?.visibility === "owners" && (
+            <p>{receiptCopy[locale].deletion}</p>
+          )}
           <div className="dialog-actions">
             <Button
               variant="outline"

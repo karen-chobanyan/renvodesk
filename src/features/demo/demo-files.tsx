@@ -9,10 +9,12 @@ import { FileMoreActions } from "@/features/files/file-more-actions";
 import { FileUploader } from "@/features/files/file-uploader";
 import { projectDetailCopy } from "@/features/projects/project-detail-copy";
 import { useProjectItemFocus } from "@/features/projects/use-project-item-focus";
+import { receiptCopy } from "@/features/receipts/receipt-copy";
 import { useDemo } from "@/lib/demo-store";
 import { useLocale } from "@/lib/i18n";
 import { useDemoCopy } from "./demo-copy";
 import { demoPdfEstimate } from "./demo-estimate-model";
+import { DemoReceipt } from "./demo-receipt";
 import { DemoSiteNoteReview } from "./demo-site-note";
 import type { DemoFile } from "./demo-types";
 
@@ -75,6 +77,7 @@ export function DemoFiles({
   projectId: string;
   active?: boolean;
 }) {
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const { locale } = useLocale(),
     c = fileCopy[locale],
     d = useDemoCopy();
@@ -132,6 +135,15 @@ export function DemoFiles({
         capture={() => setNotice(d.captureDemo)}
         notice={notice && <p role="status">{notice}</p>}
       />
+      <Button variant="outline" onClick={() => setReceiptOpen(true)}>
+        {receiptCopy[locale].upload}
+      </Button>
+      {receiptOpen && (
+        <DemoReceipt
+          projectId={projectId}
+          close={() => setReceiptOpen(false)}
+        />
+      )}
       <div className="document-library-heading">
         <h3>{c.library}</h3>
         <p className="register-scope">

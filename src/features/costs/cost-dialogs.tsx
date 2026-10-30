@@ -150,79 +150,12 @@ export function CostEditorDialog({
       >
         <form className="task-editor" onSubmit={submit}>
           <fieldset disabled={busy} className="project-fields">
-            {kind === "cost" && (
-              <>
-                <label
-                  className="field cost-description-field"
-                  htmlFor="cost-description"
-                >
-                  {c.description}
-                  <Input
-                    id="cost-description"
-                    required
-                    maxLength={200}
-                    value={draft.description}
-                    onChange={(e) => field("description", e.target.value)}
-                  />
-                </label>
-                <label className="field" htmlFor="cost-category">
-                  {c.category}
-                  <select
-                    id="cost-category"
-                    className="input"
-                    value={draft.category}
-                    onChange={(e) => field("category", e.target.value)}
-                  >
-                    {categories.map((category) => (
-                      <option key={category} value={category}>
-                        {c[category]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
-            <label className="field" htmlFor="cost-amount">
-              {kind === "budget" ? c.budget : c.amount}
-              <Input
-                id="cost-amount"
-                inputMode="decimal"
-                required
-                value={draft.amount}
-                aria-invalid={error === "invalid"}
-                aria-describedby={
-                  error === "invalid" ? "cost-editor-error" : undefined
-                }
-                onChange={(e) => field("amount", e.target.value)}
-              />
-            </label>
-            {kind === "cost" && (
-              <>
-                <label className="field" htmlFor="cost-date">
-                  {c.date}
-                  <Input
-                    id="cost-date"
-                    type="date"
-                    min="1900-01-01"
-                    max="2100-12-31"
-                    required
-                    value={draft.date}
-                    onChange={(e) => field("date", e.target.value)}
-                  />
-                </label>
-                <label className="field task-notes-field" htmlFor="cost-notes">
-                  {c.notes}
-                  <textarea
-                    id="cost-notes"
-                    className="input"
-                    rows={3}
-                    maxLength={2000}
-                    value={draft.notes}
-                    onChange={(e) => field("notes", e.target.value)}
-                  />
-                </label>
-              </>
-            )}
+            <CostEditorFields
+              kind={kind}
+              draft={draft}
+              error={error}
+              field={field}
+            />
             <div className="dialog-actions">
               <Button type="button" variant="outline" onClick={cancel}>
                 {c.cancel}
@@ -330,5 +263,98 @@ export function VoidCostDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Shared fields; receipt review supplies explicit acceptance rather than dirty-only save. */
+export function CostEditorFields({
+  kind = "cost",
+  draft,
+  error,
+  field,
+}: {
+  kind?: "budget" | "cost";
+  draft: CostDraft;
+  error: string | null;
+  field: (key: keyof CostDraft, value: string) => void;
+}) {
+  const { locale } = useLocale(),
+    c = costCopy[locale];
+  return (
+    <>
+      {kind === "cost" && (
+        <>
+          <label
+            className="field cost-description-field"
+            htmlFor="cost-description"
+          >
+            {c.description}
+            <Input
+              id="cost-description"
+              required
+              maxLength={200}
+              value={draft.description}
+              onChange={(e) => field("description", e.target.value)}
+            />
+          </label>
+          <label className="field" htmlFor="cost-category">
+            {c.category}
+            <select
+              id="cost-category"
+              className="input"
+              value={draft.category}
+              onChange={(e) => field("category", e.target.value)}
+            >
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {c[category]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      <label className="field" htmlFor="cost-amount">
+        {kind === "budget" ? c.budget : c.amount}
+        <Input
+          id="cost-amount"
+          inputMode="decimal"
+          required
+          value={draft.amount}
+          aria-invalid={error === "invalid"}
+          aria-describedby={
+            error === "invalid" ? "cost-editor-error" : undefined
+          }
+          onChange={(e) => field("amount", e.target.value)}
+        />
+      </label>
+      {kind === "cost" && (
+        <>
+          <label className="field" htmlFor="cost-date">
+            {c.date}
+            <Input
+              id="cost-date"
+              type="date"
+              min="1900-01-01"
+              max="2100-12-31"
+              required
+              value={draft.date}
+              onChange={(e) => field("date", e.target.value)}
+            />
+          </label>
+          <label className="field task-notes-field" htmlFor="cost-notes">
+            {c.notes}
+            <textarea
+              id="cost-notes"
+              className="input"
+              rows={3}
+              maxLength={2000}
+              value={draft.notes}
+              onChange={(e) => field("notes", e.target.value)}
+            />
+          </label>
+        </>
+      )}
+    </>
   );
 }

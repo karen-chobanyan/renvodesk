@@ -70,7 +70,10 @@ test("edit estimate, validate and preserve across navigation", async ({
   await page
     .getByRole("link", { name: "Maison des Tilleuls", exact: true })
     .click();
-  await page.getByRole("link", { name: "Devis du projet" }).click();
+  await page
+    .getByRole("navigation", { name: "Sections du projet" })
+    .getByRole("link", { name: "Devis", exact: true })
+    .click();
   await page
     .getByRole("link", { name: "Rénovation intérieure", exact: true })
     .click();

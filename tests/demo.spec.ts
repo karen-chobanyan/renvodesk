@@ -1035,3 +1035,64 @@ test("activity demo retains filters and opens matching records with shared respo
     ),
   ).toBe(true);
 });
+
+test("demo receipt stays linked after editing and voiding, across both entry points", async ({
+  page,
+}, testInfo) => {
+  await open(page, "/projects/maison-ixelles?tab=budget");
+  await page
+    .getByRole("button", { name: "Depuis un justificatif", exact: true })
+    .click();
+  let d = page.getByRole("dialog");
+  await d
+    .getByRole("button", { name: "Analyser le justificatif", exact: true })
+    .click();
+  await page.screenshot({
+    path: `/private/tmp/receipt-demo-fr-${testInfo.project.name}.png`,
+    animations: "disabled",
+  });
+  await d
+    .getByLabel("J’ai vérifié le montant hors taxes", { exact: false })
+    .check();
+  await d
+    .getByRole("button", { name: "Enregistrer le coût", exact: true })
+    .click();
+  await d.getByRole("link", { name: "Voir le coût", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "Modifier — Peinture et fournitures",
+      exact: true,
+    })
+    .click();
+  d = page.getByRole("dialog");
+  await d
+    .getByLabel("Description du coût", { exact: true })
+    .fill("Peinture vérifiée");
+  await d
+    .getByRole("button", { name: "Enregistrer le coût", exact: true })
+    .click();
+  const row = page
+    .locator(".cost-row")
+    .filter({ hasText: "Peinture vérifiée" });
+  await row.locator("summary").click();
+  await row
+    .getByRole("button", { name: "Annuler le coût", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Annuler le coût", exact: true })
+    .click();
+  await page
+    .locator(".project-tabs")
+    .getByRole("link", { name: "Documents", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Importer un justificatif", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Lié à un coût annulé");
+  await expect(
+    page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Analyser le justificatif", exact: true }),
+  ).toHaveCount(0);
+});

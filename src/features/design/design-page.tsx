@@ -6,6 +6,7 @@ import { activityCopy } from "@/features/activity/activity-copy";
 import { costCopy } from "@/features/costs/cost-copy";
 import { CostMetrics } from "@/features/costs/cost-summary";
 import { fileCopy } from "@/features/files/file-copy";
+import { receiptCopy } from "@/features/receipts/receipt-copy";
 import { useLocale } from "@/lib/i18n";
 export function DesignPage() {
   const { t, locale } = useLocale();
@@ -75,6 +76,18 @@ export function DesignPage() {
             ? "Voir l’import, les fichiers et les croquis dans la démo"
             : "View the uploader, files and sketches in the demo"}
         </Link>
+      </section>
+      <section className="showcase-section">
+        <h2>{receiptCopy[locale].title}</h2>
+        <p className="helper-text">{receiptCopy[locale].privacy}</p>
+        <Link className="account-link" to="/projects/maison-ixelles?tab=budget">
+          {receiptCopy[locale].from}
+        </Link>
+        <p className="helper-text">
+          {locale === "fr"
+            ? "Démo fictive : aperçu, saisie, confirmation et lien conservé après annulation."
+            : "Fictional demo: source, fields, confirmation and a link retained after voiding."}
+        </p>
       </section>
       <section className="showcase-section">
         <h2>{activityCopy[locale].title}</h2>

@@ -22,6 +22,7 @@ export type DemoTask = {
 
 export type CostCategory = (typeof categories)[number];
 export type DemoCost = {
+  receiptId?: string;
   id: string;
   projectId: string;
   description: Text;

@@ -2,7 +2,11 @@ import Fastify, { type FastifyServerOptions, LogController } from "fastify";
 import type { AnalysisStore } from "./analysis-store.js";
 import { failureReason } from "./failure-reason.js";
 import { authenticate, ownerProject, uuid } from "./http.js";
+import { createJobCapacity } from "./job-capacity.js";
 import type { ProjectContextGateway } from "./project-context.js";
+import type { ReceiptAnalyzer } from "./receipt-analyzer.js";
+import { registerReceiptRoutes } from "./receipt-routes.js";
+import type { ReceiptStore } from "./receipt-store.js";
 import type { SiteNoteAnalyzer } from "./site-note-analysis.js";
 import { createJobRunner, type JobRunner } from "./site-note-jobs.js";
 import { registerSiteNoteRoutes } from "./site-note-routes.js";
@@ -15,6 +19,7 @@ interface ProjectParams {
 export interface AppOptions {
   // Pino options for production; tests pass false. Request logging is off:
   // URLs contain record IDs, so only explicit job events are logged.
+  receipts?: { store: ReceiptStore; analyzer?: ReceiptAnalyzer };
   logger?: FastifyServerOptions["logger"];
   maxConcurrentJobs?: number;
   jobDeadlineMs?: number;
@@ -84,6 +89,9 @@ export function buildApp(
     },
   );
 
+  const capacity = createJobCapacity(options.maxConcurrentJobs ?? 4);
+  if (options.receipts)
+    registerReceiptRoutes(app, { gateway, ...options.receipts, capacity });
   registerSiteNoteRoutes(app, {
     gateway,
     store,
@@ -92,6 +100,7 @@ export function buildApp(
       runner:
         options.runner ??
         createJobRunner({
+          capacity,
           gateway,
           store,
           analyzer,

@@ -41,8 +41,14 @@ export function LegalPage({
           <p>{document.intro}</p>
           <p className="legal-date">
             {en ? "Last updated: " : "Dernière mise à jour : "}
-            <time dateTime="2026-09-23">
-              {en ? "23 September 2026" : "23 septembre 2026"}
+            <time dateTime={kind === "privacy" ? "2026-10-19" : "2026-09-23"}>
+              {kind === "privacy"
+                ? en
+                  ? "19 October 2026"
+                  : "19 octobre 2026"
+                : en
+                  ? "23 September 2026"
+                  : "23 septembre 2026"}
             </time>
           </p>
           {!complete && (
